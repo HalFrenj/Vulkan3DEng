@@ -1,78 +1,30 @@
-﻿#include "VulkanMain/EngineAPI/EngineAPI.h"
-
+﻿
 #include <iostream>
 #include <stdexcept>
+#include "VulkanMain/EngineAPI/EngineAPI.h"
 
-// Engine 내부 의존성
-#include "VulkanMain/Main/Main.h"
-#include "VulkanMain/Main/Load3D/Load3D.h"
-#include "VulkanMain/Main/Load3D/ModelLoader.h"
+// 내부용 (외부에 절대 노출 X)
+#include "VulkanMain/EngineAPI/RenderAPI/BackEnd/RenderSignals.h"
+#include "VulkanMain/EngineAPI/RenderAPI/BackEnd/RenderSignalQueue.h"
 
-EngineAPI::EngineAPI()
+namespace vk3d
 {
-	// VkMain은 엔진 내부에서만 소유
-	vk = new VkMain();
-}
-
-EngineAPI::~EngineAPI()
-{
-	// GPU 리소스 정리는 VkMain 내부에서 수행
-	delete vk;
-	vk = nullptr;
-}
-
-void EngineAPI::Run()
-{
-	if (!vk) {
-		throw std::runtime_error("Engine::Run() - VkMain is null");
-	}
-
-	vk->run();
-}
-
-bool EngineAPI::LoadModel(const std::string& path, Model& outModel)
-{
-	if (!vk) {
-		std::cerr << "[Engine] VkMain not initialized\n";
-		return false;
-	}
-
-	return LoadModelInternal(path, outModel);
-}
-
-bool EngineAPI::LoadModelInternal(const std::string& path, Model& outModel)
-{
-    Load3DState state;
-
-    // --------------------------------------------------
-    // 1️⃣ CPU 로딩 (파일 → 메모리)
-    // --------------------------------------------------
-    if (!ModelLoader::LoadModel3D(path, outModel, state))
+    bool Engine_Init()
     {
-        std::cerr << "[Engine] Failed to load model file: "
-            << path << std::endl;
-        return false;
+        vk3d::render::EngineSignal_Init sig{};
+        return vk3d::render::EngineSignalQueue::Push(sig);
     }
 
-    if (!state.fileLoaded || !state.meshParsed)
+    void Engine_Shutdown()
     {
-        std::cerr << "[Engine] Model loading incomplete: "
-            << path << std::endl;
-        return false;
+        vk3d::render::EngineSignal_Shutdown sig{};
+        vk3d::render::EngineSignalQueue::Push(sig);
     }
 
-    // --------------------------------------------------
-    // 2️⃣ GPU 업로드 (메모리 → Vulkan 리소스)
-    // --------------------------------------------------
-    if (!vk->UploadModelToGPU(outModel))
+    void Engine_Tick(float deltaTime)
     {
-        std::cerr << "[Engine] Failed to upload model to GPU: "
-            << path << std::endl;
-        return false;
+        vk3d::render::EngineSignal_Tick sig{};
+        sig.deltaTime = deltaTime;
+        vk3d::render::EngineSignalQueue::Push(sig);
     }
-
-    std::cout << "[Engine] Model loaded successfully: "
-        << path << std::endl;
-
-    return true;
 }

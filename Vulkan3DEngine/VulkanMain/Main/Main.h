@@ -156,6 +156,7 @@ private:
     // === Descriptor ===
     VkDescriptorPool descriptorPool = VK_NULL_HANDLE;
     VkDescriptorSetLayout descriptorSetLayout = VK_NULL_HANDLE;
+
     std::vector<VkDescriptorSet> descriptorSets;
 
 	// === Uniform Buffers UBO is already defined in Vertex.h ===

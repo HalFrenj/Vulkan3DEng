@@ -36,6 +36,7 @@ void VkMain::InitVulkan()
         {{ 0.5f,  0.5f,  0.5f}, {0.0f, 0.0f, 1.0f}}, // 바닥 2 (파랑)
         {{ 0.0f,  0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}}  // 바닥 3 (흰색)
     };
+
     CreateVertexBuffer();
 
     // 이 함수가 정의되어 있는지 확인하고 여기서 호출해야 합니다!
@@ -63,6 +64,7 @@ void VkMain::MainLoop()
 void VkMain::Cleanup() 
 {
     Model model;
+
     vkDeviceWaitIdle(device);
 
     // 1️⃣ Uniform Buffers
@@ -112,12 +114,12 @@ void VkMain::Cleanup()
 
     // 9️⃣ Device
     vkDestroyDevice(device, nullptr);
+    vkDestroySurfaceKHR(instance, surface, nullptr);
 
     // 🔟 Instance 계층
     if (VkDebug::enableValidationLayers) {
         VkDebug::DestroyDebugUtilsMessengerEXT(instance, debugMessenger, nullptr);
     }
-    vkDestroySurfaceKHR(instance, surface, nullptr);
     vkDestroyInstance(instance, nullptr);
 
     glfwDestroyWindow(window);

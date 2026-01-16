@@ -458,6 +458,10 @@ void VkMain::CreateDescriptorSets()
 
         vkUpdateDescriptorSets(device, 1, &write, 0, nullptr);
     }
+
+    for (int i = 0; i < descriptorSets.size(); i++) {
+        std::cout << "Set " << i << " address: " << descriptorSets[i] << std::endl;
+    }
 }
 
 void VkMain::CreateBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags properties, VkBuffer& buffer, VkDeviceMemory& bufferMemory) {
@@ -606,7 +610,7 @@ void VkMain::RecordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIn
     vkCmdBeginRenderPass(commandBuffer, &rp, VK_SUBPASS_CONTENTS_INLINE);
     vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline);
 
-    descriptorSets.resize(swapChainImages.size());
+    descriptorSets.resize(MAX_FRAMES_IN_FLIGHT); //이걸 swapchain에서 MAX로 교채했더니 이렇게 터짐
 
     vkCmdBindDescriptorSets(
         commandBuffer,
@@ -614,7 +618,7 @@ void VkMain::RecordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIn
         pipelineLayout,
         0,                      // firstSet
         1,                      // descriptorSetCount
-        &descriptorSets[imageIndex], //중요
+        &descriptorSets[currentFrame], //여기서 원인 가능성 꽤 있음 cause point 
         0,
         nullptr
     );
